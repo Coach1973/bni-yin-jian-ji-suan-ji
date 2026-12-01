@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BNI 引薦計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+--bg:#f6f4f1;
+--surface:#ffffff;
+--surface-2:#fdf1f1;
+--ink:#1d1a17;
+--ink-2:#5c554e;
+--ink-3:#8a8178;
+--line:#e7e0d8;
+--red:#c8102e;
+--red-dark:#a50d26;
+--red-soft:#fdecec;
+--gold:#b8860b;
+--input-bg:#fffdfb;
+--chip-bg:#f1ece6;
+--shadow:0 10px 30px rgba(29,26,23,.08);
+--radius:18px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#171412;
+--surface:#221e1b;
+--surface-2:#2b2320;
+--ink:#f5f0ea;
+--ink-2:#c9c0b6;
+--ink-3:#9a9084;
+--line:#3a332d;
+--red:#e8445c;
+--red-dark:#ff6b81;
+--red-soft:#3a2027;
+--gold:#e0aa3e;
+--input-bg:#1b1815;
+--chip-bg:#2e2925;
+--shadow:0 10px 30px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+line-height:1.55;
+}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 48px}
+
+/* ---------- 頁首 ---------- */
+.head{padding:6px 2px 2px}
+.hero-title{
+margin:0;
+font-size:clamp(26px,5.4vw,38px);
+font-weight:900;
+letter-spacing:.01em;
+line-height:1.25;
+}
+.accent{color:var(--red)}
+.hero-sub{margin:8px 0 0;color:var(--ink-2);font-size:15.5px}
+
+/* ---------- 卡片 ---------- */
+.card{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:var(--radius);
+box-shadow:var(--shadow);
+padding:22px 24px;
+margin-top:18px;
+}
+.card-title{
+margin:0 0 4px;font-size:20px;font-weight:900;
+display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.step-badge{
+background:var(--red);color:#fff;font-size:13px;font-weight:900;
+border-radius:999px;padding:3px 11px;letter-spacing:.05em;white-space:nowrap;
+}
+.card-desc{margin:0 0 6px;color:var(--ink-2);font-size:14.5px}
+
+/* ---------- 輸入欄位 ---------- */
+.field{margin-top:20px}
+.field-first{margin-top:10px}
+.field-label{
+display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+font-weight:700;font-size:16.5px;
+}
+.letter{
+display:inline-flex;align-items:center;justify-content:center;
+width:28px;height:28px;border-radius:8px;flex:none;
+background:var(--red);color:#fff;
+font-weight:900;font-size:15px;transform:translateY(4px);
+}
+.field-note{color:var(--ink-3);font-size:13.5px;font-weight:400}
+.input-line{display:flex;gap:10px;align-items:stretch;margin-top:8px;flex-wrap:wrap}
+.money{
+flex:1 1 220px;display:flex;align-items:center;gap:8px;
+background:var(--input-bg);border:2px solid var(--line);border-radius:12px;
+padding:4px 14px;
+}
+.money:focus-within{border-color:var(--red)}
+.money-input{
+flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+font:inherit;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+outline:none;padding:6px 0;
+}
+.money-suffix{color:var(--ink-2);font-weight:700;font-size:17px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{
+border:1px solid var(--line);background:var(--chip-bg);color:var(--ink);
+border-radius:999px;padding:8px 16px;font:inherit;font-size:14.5px;font-weight:700;
+cursor:pointer;min-height:40px;
+}
+.chip:hover{border-color:var(--red);color:var(--red-dark)}
+.chip-on{background:var(--red);border-color:var(--red);color:#fff}
+@media (prefers-color-scheme: dark){
+.chip:hover{color:var(--red)}
+.chip-on{color:#fff}
+}
+.err{display:none;color:var(--red);font-size:14px;font-weight:700;margin-top:8px}
+.err-show{display:block}
+
+/* ---------- 即時答案條 ---------- */
+.answer{
+margin-top:22px;
+background:var(--surface-2);
+border:1px solid var(--line);
+border-radius:14px;
+padding:16px 20px;
+display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.answer-k{font-size:15px;font-weight:700;color:var(--ink-2)}
+.answer-k .letter{transform:none}
+.answer-v{display:flex;align-items:baseline;gap:6px}
+.answer-num{
+font-size:clamp(44px,9vw,60px);
+font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--red);
+}
+.answer-unit{font-size:18px;font-weight:700;color:var(--ink-2)}
+.answer-formula{margin-left:auto;color:var(--ink-3);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:560px){
+.answer-formula{margin-left:0;text-align:left;width:100%}
+}
+
+/* ---------- BNI 標準橫幅（第 1 步與第 2 步之間） ---------- */
+.std-banner{
+margin-top:18px;
+background:var(--red);
+color:#fff;
+border-radius:var(--radius);
+box-shadow:var(--shadow);
+padding:28px 28px 24px;
+}
+.std-kicker{
+display:inline-block;font-size:13px;font-weight:900;letter-spacing:.14em;
+border:1.5px solid rgba(255,255,255,.65);border-radius:999px;padding:5px 14px;
+}
+.std-main{display:flex;gap:28px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.std-fig{display:flex;align-items:baseline;gap:10px;flex:none}
+.std-num{
+font-size:clamp(88px,18vw,128px);
+font-weight:900;line-height:.95;font-variant-numeric:tabular-nums;
+}
+.std-unit{font-size:20px;font-weight:700;opacity:.92;white-space:nowrap}
+.std-text{flex:1 1 320px;min-width:0}
+.std-title{margin:0;font-size:clamp(21px,4.4vw,27px);font-weight:900;line-height:1.4}
+.std-desc{margin:10px 0 0;font-size:15.5px;line-height:1.8;opacity:.97}
+.std-strip{
+margin-top:22px;border-top:1px solid rgba(255,255,255,.35);padding-top:15px;
+display:flex;flex-wrap:wrap;gap:8px 26px;
+font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.std-strip b{font-weight:900}
+@media (max-width:560px){
+.std-banner{padding:22px 18px 18px}
+.std-main{gap:12px;margin-top:14px}
+.std-desc{font-size:15px}
+}
+
+/* ---------- 成交率滑桿 ---------- */
+.rate-line{display:flex;align-items:center;gap:14px;margin-top:6px}
+.rate-range{width:100%;accent-color:var(--red);min-height:44px;cursor:pointer;flex:1}
+.rate-box{
+display:flex;align-items:center;gap:4px;flex:none;
+background:var(--input-bg);border:2px solid var(--line);border-radius:12px;padding:2px 12px;
+}
+.rate-box:focus-within{border-color:var(--red)}
+.rate-input{
+width:64px;border:0;background:transparent;color:var(--ink);outline:none;
+font:inherit;font-size:26px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums;
+}
+.rate-pct{font-weight:900;font-size:18px;color:var(--ink-2)}
+.fixed-tag{
+display:inline-block;font-size:12px;font-weight:700;color:var(--gold);
+border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;
+}
+
+/* ---------- 第二步結果 ---------- */
+.results{
+display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;
+}
+.res{
+background:var(--surface-2);
+border:1px solid var(--line);
+border-radius:14px;
+padding:14px 18px;
+}
+.res-k{font-size:13.5px;color:var(--ink-2);font-weight:700}
+.res-v{font-size:34px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.res-unit{font-size:14px;font-weight:700;color:var(--ink-2)}
+.res-f{display:block;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;margin-top:2px}
+.res-main{
+grid-column:1 / -1;
+background:var(--red);color:#fff;border-color:var(--red);
+padding:18px 20px 16px;
+}
+.res-main .res-k{color:#fff;opacity:.92;font-size:14px;letter-spacing:.04em}
+.res-main-v{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.res-main-num{
+font-size:clamp(56px,12vw,84px);
+font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+}
+.res-main-unit{font-size:20px;font-weight:700}
+.res-main-hint{margin-top:8px;font-size:14.5px;opacity:.95}
+.advice{
+margin:16px 0 0;
+background:var(--red-soft);
+border-radius:12px;
+padding:12px 16px;
+font-size:15.5px;
+}
+.advice-hl{color:var(--red-dark);font-weight:700}
+@media (prefers-color-scheme: dark){
+.advice-hl{color:var(--red)}
+}
+
+/* ---------- 選單切換 ---------- */
+.tabs{
+display:flex;gap:6px;background:var(--surface);
+border:1px solid var(--line);border-radius:14px;
+padding:6px;margin-top:18px;box-shadow:var(--shadow);
+}
+.tab{
+flex:1 1 0;font:inherit;font-weight:900;font-size:16.5px;cursor:pointer;
+border:0;background:transparent;color:var(--ink-2);
+border-radius:10px;padding:10px 8px;min-height:56px;line-height:1.35;
+}
+.tab small{display:block;font-size:12.5px;font-weight:700;color:var(--ink-3);margin-top:2px}
+.tab-on{background:var(--red);color:#fff}
+.tab-on small{color:#fff;opacity:.85}
+[hidden]{display:none!important}
+.date-input{font-size:20px}
+.date-hint{color:var(--ink-3);font-size:13.5px;margin-top:8px}
+@media (max-width:560px){
+.tab{font-size:14.5px}
+.tab small{font-size:11.5px}
+}
+
+/* ---------- 按鈕與頁尾 ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{
+font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;
+border-radius:12px;padding:12px 20px;min-height:48px;
+border:1px solid var(--line);background:var(--surface);color:var(--ink);
+}
+.btn-primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red-dark)}
+.btn:hover{border-color:var(--red)}
+.copied{font-size:14px;color:var(--ink-2);align-self:center;min-height:20px}
+.page-foot{margin-top:22px;color:var(--ink-3);font-size:13.5px;text-align:center;line-height:1.7}
+.formula-pill{
+display:inline-block;background:var(--surface);border:1px solid var(--line);
+border-radius:999px;padding:6px 16px;font-variant-numeric:tabular-nums;color:var(--ink-2);
+}
+@media (max-width:560px){
+.wrap{padding:14px 12px 40px}
+.card{padding:20px 16px}
+.res-v{font-size:29px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<div class="head">
+<h1 class="hero-title">BNI 引薦計算機<br />個人算收入，<span class="accent">分會算人數</span></h1>
+<p class="hero-sub">同一個頁面，兩個選單切換：選單 A 算你 2027 年的個人目標——每週要做幾次一對一；選單 B 算分會目標——還差多少人、每週要邀幾位來賓。數字改到哪，答案跟到哪。</p>
+</div>
+
+<div class="tabs" role="tablist" aria-label="計算機選單">
+<button type="button" class="tab tab-on" id="tabA" role="tab" aria-selected="true" aria-controls="panelA">選單 A<small>2027 個人目標與收入換算</small></button>
+<button type="button" class="tab" id="tabB" role="tab" aria-selected="false" aria-controls="panelB">選單 B<small>真海盛分會目標設定</small></button>
+</div>
+
+<div id="panelA" role="tabpanel" aria-labelledby="tabA">
+
+<section class="card" aria-labelledby="step1Title">
+<h2 class="card-title" id="step1Title"><span class="step-badge">第 1 步</span> 先算出今年要完成幾件</h2>
+<p class="card-desc">填目標和每筆平均金額，下面馬上告訴你要做幾件才達標。</p>
+
+<div class="field field-first">
+<label class="field-label" for="inA"><span class="letter">A</span> 今年想從 BNI 拿到的營業額 <span class="field-note">單位是萬元，填 200 就是 200 萬</span></label>
+<div class="input-line">
+<div class="money">
+<input class="money-input" id="inA" type="number" inputmode="numeric" min="0" step="10" value="200" aria-label="預計在 BNI 獲得的年營業額（萬元）" />
+<span class="money-suffix">萬元</span>
+</div>
+</div>
+<div class="chips" data-target="inA" role="group" aria-label="營業額目標快速選擇">
+<button type="button" class="chip" data-value="100">100 萬</button>
+<button type="button" class="chip" data-value="200">200 萬</button>
+<button type="button" class="chip" data-value="300">300 萬</button>
+<button type="button" class="chip" data-value="500">500 萬</button>
+<button type="button" class="chip" data-value="1000">1,000 萬</button>
+</div>
+</div>
+
+<div class="field">
+<label class="field-label" for="inB"><span class="letter">B</span> 每筆交易平均金額 <span class="field-note">你平常一筆訂單、一個客戶大概多少錢</span></label>
+<div class="input-line">
+<div class="money">
+<input class="money-input" id="inB" type="number" inputmode="numeric" min="0" step="1000" value="50000" aria-label="每筆交易平均金額（元）" />
+<span class="money-suffix">元</span>
+</div>
+</div>
+<div class="chips" data-target="inB" role="group" aria-label="平均金額快速選擇">
+<button type="button" class="chip" data-value="10000">1 萬</button>
+<button type="button" class="chip" data-value="30000">3 萬</button>
+<button type="button" class="chip" data-value="50000">5 萬</button>
+<button type="button" class="chip" data-value="100000">10 萬</button>
+<button type="button" class="chip" data-value="300000">30 萬</button>
+</div>
+<p class="err" id="errB">每筆平均金額要大於 0，才能算出需要幾件。</p>
+</div>
+
+<div class="answer" aria-live="polite">
+<span class="answer-k"><span class="letter">C</span> 必須完成的案件數</span>
+<span class="answer-v"><span class="answer-num" id="outC">40</span><span class="answer-unit">件 ／ 年</span></span>
+<span class="answer-formula" id="fC">A ÷ B ＝ 200 萬元 ÷ 5 萬元</span>
+</div>
+</section>
+
+<section class="std-banner" aria-labelledby="stdTitle">
+<span class="std-kicker">BNI 標準 ・ 全球統計數據</span>
+<div class="std-main">
+<div class="std-fig"><span class="std-num">1.5</span><span class="std-unit">筆引薦單</span></div>
+<div class="std-text">
+<h2 class="std-title" id="stdTitle">平均每 1 次一對一，產生 1.5 筆引薦單</h2>
+<p class="std-desc">這個 1.5 不是隨便定的數字，而是 BNI 長期統計全球各分會的一對一與引薦紀錄後得出的平均值：全世界的夥伴實際做下來，平均每完成 1 次一對一，就能帶回 1.5 筆引薦單。所以它在公式裡是固定值 F，不讓人調整——第 2 步就是拿它把你需要的引薦單數，換算成一年要做幾次一對一。</p>
+</div>
+</div>
+<div class="std-strip">
+<span>1 次一對一 → <b>1.5 筆</b>引薦</span>
+<span>2 次一對一 → <b>3 筆</b>引薦</span>
+<span>換算公式：E 所需引薦單 ÷ 1.5 ＝ G 每年一對一次數</span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="step2Title">
+<h2 class="card-title" id="step2Title"><span class="step-badge">第 2 步</span> 用成交率推出引薦數和一對一</h2>
+<p class="card-desc">拉動成交率滑桿，需要的引薦單和一對一次數即時跟著變；一對一的換算就用上面那個 BNI 全球統計標準<span class="fixed-tag">F ＝ 1.5 ・ 固定</span>，不用改。</p>
+
+<div class="field field-first">
+<label class="field-label" for="inD"><span class="letter">D</span> 成交率 <span class="field-note">談 10 個人大概成交幾個？成交 2.5 個就是 25%</span></label>
+<div class="rate-line">
+<input class="rate-range" id="rangeD" type="range" min="5" max="100" step="1" value="25" aria-label="成交率滑桿" />
+<div class="rate-box">
+<input class="rate-input" id="inD" type="number" inputmode="numeric" min="1" max="100" step="1" value="25" aria-label="成交率（百分比）" />
+<span class="rate-pct">%</span>
+</div>
+</div>
+<div class="chips" data-target="inD" role="group" aria-label="成交率快速選擇">
+<button type="button" class="chip" data-value="10">10%</button>
+<button type="button" class="chip" data-value="20">20%</button>
+<button type="button" class="chip" data-value="25">25%</button>
+<button type="button" class="chip" data-value="30">30%</button>
+<button type="button" class="chip" data-value="50">50%</button>
+</div>
+<p class="err" id="errD">成交率請填 1% 到 100% 之間。</p>
+</div>
+
+<div class="results" aria-live="polite">
+<div class="res">
+<div class="res-k">E ・ 所需引薦單數</div>
+<div class="res-v"><span id="outE">160</span> <span class="res-unit">筆 ／ 年</span></div>
+<span class="res-f" id="fE">C ÷ D ＝ 40 ÷ 25%</span>
+</div>
+<div class="res">
+<div class="res-k">G ・ 每年一對一次數</div>
+<div class="res-v"><span id="outG">107</span> <span class="res-unit">次 ／ 年</span></div>
+<span class="res-f" id="fG">E ÷ 1.5 ＝ 160 ÷ 1.5</span>
+</div>
+<div class="res res-main">
+<div class="res-k">H ・ 每週一對一次數</div>
+<div class="res-main-v"><span class="res-main-num" id="outH">2.1</span><span class="res-main-unit">次 ／ 週</span></div>
+<div class="res-main-hint" id="outHhint">一年共需 107 次一對一 ÷ 50 週（每月約 9 次）</div>
+</div>
+</div>
+
+<p class="advice" id="advice">照這個目標，<span class="advice-hl">每週排 3 次一對一</span>最保險：一年做滿 107 次，200 萬元的目標就接得住。</p>
+
+<div class="actions">
+<button type="button" class="btn btn-primary" id="btnCopy">複製我的試算結果</button>
+<button type="button" class="btn" id="btnReset">回到範例數字</button>
+<span class="copied" id="copiedMsg" aria-live="polite"></span>
+</div>
+</section>
+
+</div>
+
+<div id="panelB" role="tabpanel" aria-labelledby="tabB" hidden>
+
+<section class="card" aria-labelledby="stepB1Title">
+<h2 class="card-title" id="stepB1Title"><span class="step-badge">第 1 步</span> 先算分會還差多少人</h2>
+<p class="card-desc">填目前人數、留員率和目標人數，下面馬上告訴你還要新增多少位會員。</p>
+
+<div class="field field-first">
+<label class="field-label" for="inCur"><span class="letter">A</span> 目前分會規模 <span class="field-note">現在分會裡有幾位會員</span></label>
+<div class="input-line">
+<div class="money">
+<input class="money-input" id="inCur" type="number" inputmode="numeric" min="0" step="1" value="17" aria-label="目前分會規模（人）" />
+<span class="money-suffix">人</span>
+</div>
+</div>
+<div class="chips" data-btarget="inCur" role="group" aria-label="目前規模快速選擇">
+<button type="button" class="chip" data-value="17">17 人</button>
+<button type="button" class="chip" data-value="20">20 人</button>
+<button type="button" class="chip" data-value="25">25 人</button>
+<button type="button" class="chip" data-value="30">30 人</button>
+<button type="button" class="chip" data-value="40">40 人</button>
+</div>
+</div>
+
+<div class="field">
+<label class="field-label" for="inRet"><span class="letter">B</span> 留員率 <span class="field-note">籌備會第一年是 100%；已成立的分會照實際留員率拉</span></label>
+<div class="rate-line">
+<input class="rate-range" id="rangeRet" type="range" min="30" max="100" step="1" value="100" aria-label="留員率滑桿" />
+<div class="rate-box">
+<input class="rate-input" id="inRet" type="number" inputmode="numeric" min="1" max="100" step="1" value="100" aria-label="留員率（百分比）" />
+<span class="rate-pct">%</span>
+</div>
+</div>
+<div class="chips" data-btarget="inRet" role="group" aria-label="留員率快速選擇">
+<button type="button" class="chip" data-value="30">30%</button>
+<button type="button" class="chip" data-value="50">50%</button>
+<button type="button" class="chip" data-value="70">70%</button>
+<button type="button" class="chip" data-value="100">100%</button>
+</div>
+<p class="err" id="errRet">留員率請填 1% 到 100% 之間。</p>
+</div>
+
+<div class="field">
+<label class="field-label" for="inTgt"><span class="letter">C</span> 目標分會規模 <span class="field-note">想把分會做到幾個人，拉桿或直接輸入都可以</span></label>
+<div class="rate-line">
+<input class="rate-range" id="rangeTgt" type="range" min="20" max="120" step="1" value="51" aria-label="目標分會規模滑桿" />
+<div class="rate-box">
+<input class="rate-input" id="inTgt" type="number" inputmode="numeric" min="1" step="1" value="51" aria-label="目標分會規模（人）" />
+<span class="rate-pct">人</span>
+</div>
+</div>
+<div class="chips" data-btarget="inTgt" role="group" aria-label="目標規模快速選擇">
+<button type="button" class="chip" data-value="36">36 人</button>
+<button type="button" class="chip" data-value="40">40 人</button>
+<button type="button" class="chip" data-value="50">50 人</button>
+<button type="button" class="chip" data-value="51">51 人</button>
+<button type="button" class="chip" data-value="60">60 人</button>
+<button type="button" class="chip" data-value="100">100 人</button>
+</div>
+</div>
+
+<div class="field">
+<label class="field-label" for="inDate"><span class="letter">D</span> 預計完成日期 <span class="field-note">想在哪一天達標，選好日期，第 2 步的剩餘週數會自動帶入</span></label>
+<div class="input-line">
+<div class="money">
+<input class="money-input date-input" id="inDate" type="date" aria-label="預計完成日期" />
+</div>
+</div>
+<div class="date-hint" id="dateHint"></div>
+</div>
+
+<div class="answer" aria-live="polite">
+<span class="answer-k"><span class="letter">E</span> 需新增會員數</span>
+<span class="answer-v"><span class="answer-num" id="outGap">34</span><span class="answer-unit">人</span></span>
+<span class="answer-formula" id="fGap">目標 51 人 － 留員後 17 人</span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="stepB2Title">
+<h2 class="card-title" id="stepB2Title"><span class="step-badge">第 2 步</span> 用轉換率推出每週要邀幾位來賓</h2>
+<p class="card-desc">拉動轉換率滑桿、填剩餘週數，每週需要邀請的來賓數即時跟著變。</p>
+
+<div class="field field-first">
+<label class="field-label" for="inConv"><span class="letter">F</span> 來賓轉換率 <span class="field-note">來 10 位來賓大概有幾位入會？入會 2.5 位就是 25%</span></label>
+<div class="rate-line">
+<input class="rate-range" id="rangeConv" type="range" min="5" max="100" step="1" value="25" aria-label="來賓轉換率滑桿" />
+<div class="rate-box">
+<input class="rate-input" id="inConv" type="number" inputmode="numeric" min="1" max="100" step="1" value="25" aria-label="來賓轉換率（百分比）" />
+<span class="rate-pct">%</span>
+</div>
+</div>
+<div class="chips" data-btarget="inConv" role="group" aria-label="轉換率快速選擇">
+<button type="button" class="chip" data-value="10">10%</button>
+<button type="button" class="chip" data-value="20">20%</button>
+<button type="button" class="chip" data-value="25">25%</button>
+<button type="button" class="chip" data-value="30">30%</button>
+<button type="button" class="chip" data-value="40">40%</button>
+</div>
+<p class="err" id="errConv">轉換率請填 1% 到 100% 之間。</p>
+</div>
+
+<div class="field">
+<label class="field-label" for="inWeeks"><span class="letter">G</span> 剩餘週數 <span class="field-note">從現在到完成日期還有幾週，選日期會自動帶入、也能自己改</span></label>
+<div class="input-line">
+<div class="money">
+<input class="money-input" id="inWeeks" type="number" inputmode="numeric" min="1" step="1" value="10" aria-label="剩餘週數" />
+<span class="money-suffix">週</span>
+</div>
+</div>
+<div class="chips" data-btarget="inWeeks" role="group" aria-label="剩餘週數快速選擇">
+<button type="button" class="chip" data-value="4">4 週</button>
+<button type="button" class="chip" data-value="8">8 週</button>
+<button type="button" class="chip" data-value="10">10 週</button>
+<button type="button" class="chip" data-value="12">12 週</button>
+<button type="button" class="chip" data-value="26">26 週</button>
+</div>
+<p class="err" id="errWeeks">剩餘週數至少要 1 週。</p>
+</div>
+
+<div class="results" aria-live="polite">
+<div class="res">
+<div class="res-k">H ・ 總共需要來賓數</div>
+<div class="res-v"><span id="outGuests">136</span> <span class="res-unit">位</span></div>
+<span class="res-f" id="fGuests">E ÷ F ＝ 34 ÷ 25%</span>
+</div>
+<div class="res">
+<div class="res-k">留員後人數</div>
+<div class="res-v"><span id="outKept">17</span> <span class="res-unit">人</span></div>
+<span class="res-f" id="fKept">A × B ＝ 17 × 100%</span>
+</div>
+<div class="res res-main">
+<div class="res-k">I ・ 每週需要來賓數</div>
+<div class="res-main-v"><span class="res-main-num" id="outWeekly">14</span><span class="res-main-unit">位 ／ 週</span></div>
+<div class="res-main-hint" id="outWeeklyHint">34 ÷ 25% ÷ 10 週（總共需要 136 位來賓）</div>
+</div>
+</div>
+
+<p class="advice" id="adviceB">照這個目標，<span class="advice-hl">每週邀請 14 位來賓</span>最保險：10 週累積 136 位來賓、25% 轉換率，就能新增 34 人、達標 51 人。</p>
+
+<div class="actions">
+<button type="button" class="btn btn-primary" id="btnCopyB">複製分會試算結果</button>
+<button type="button" class="btn" id="btnResetB">回到真海盛範例</button>
+<span class="copied" id="copiedMsgB" aria-live="polite"></span>
+</div>
+</section>
+
+</div>
+
+<footer class="page-foot">
+<span class="formula-pill">個人：A ÷ B ＝ C ｜ C ÷ D ＝ E ｜ E ÷ 1.5 ＝ G ｜ G ÷ 50 週 ＝ H</span><br />
+<span class="formula-pill">分會：（目標規模 － 目前規模 × 留員率）÷ 轉換率 ÷ 剩餘週數 ＝ 每週來賓數</span><br />
+案件數、引薦單數、一對一次數和來賓數都無條件進位：差一件、差一次、差一位，目標就差一截，寧可多排不要少排。<br />
+本網頁由 Muse AI 製作
+</footer>
+
+</main>
+
+<script>
+(function(){
+var F=1.5;
+var WEEKS=50;
+var inA=document.getElementById('inA');
+var inB=document.getElementById('inB');
+var inD=document.getElementById('inD');
+var rangeD=document.getElementById('rangeD');
+function fmt(n){return Math.round(n).toLocaleString('zh-Hant-TW');}
+function wanPlain(yuan){
+var w=yuan/10000;
+return (Math.round(w*10)/10).toLocaleString('zh-Hant-TW')+' 萬元';
+}
+function setText(id,txt){
+var el=document.getElementById(id);
+if(el)el.textContent=txt;
+}
+var last=null;
+function calc(){
+var Awan=parseFloat(inA.value);
+var A=Awan*10000;
+var B=parseFloat(inB.value);
+var D=parseFloat(inD.value);
+var errB=!(B>0);
+var errD=!(D>0&&D<=100);
+var eB=document.getElementById('errB');
+var eD=document.getElementById('errD');
+eB.className='err'+((errB&&inB.value!=='')?' err-show':'');
+eD.className='err'+((errD&&inD.value!=='')?' err-show':'');
+var groups=document.querySelectorAll('[data-target]');
+for(var gi=0;gi<groups.length;gi++){
+var target=document.getElementById(groups[gi].getAttribute('data-target'));
+var chips=groups[gi].querySelectorAll('button');
+for(var ci=0;ci<chips.length;ci++){
+var on=target&&parseFloat(chips[ci].getAttribute('data-value'))===parseFloat(target.value);
+chips[ci].className='chip'+(on?' chip-on':'');
+}
+}
+if(!(A>0)||errB){
+setText('outC','—');
+setText('fC','把 A、B 兩個數字填好，這裡就會出現答案');
+}
+if(!(A>0)||errB||errD){
+setText('outE','—');
+setText('outG','—');
+setText('outH','—');
+setText('fE','先完成第 1 步，再拉成交率');
+setText('fG','');
+setText('outHhint','把數字填好，這裡就會出現答案');
+document.getElementById('advice').textContent='先把上面兩步的數字填好，就能看到你每週要做幾次一對一。';
+last=null;
+return;
+}
+var Cexact=A/B;
+var Eexact=Cexact/(D/100);
+var Gexact=Eexact/F;
+var C=Math.ceil(Cexact);
+var E=Math.ceil(Eexact);
+var G=Math.ceil(Gexact);
+var H=G/WEEKS;
+var H1=Math.round(H*10)/10;
+var perMonth=Math.ceil(G/12);
+var weeklyPlan=Math.max(1,Math.ceil(H));
+setText('outC',fmt(C));
+setText('fC','A ÷ B ＝ '+wanPlain(A)+' ÷ '+wanPlain(B));
+setText('outE',fmt(E));
+setText('outG',fmt(G));
+setText('outH',H1.toLocaleString('zh-Hant-TW'));
+setText('fE','C ÷ D ＝ '+fmt(C)+' ÷ '+D+'%');
+setText('fG','E ÷ 1.5 ＝ '+fmt(E)+' ÷ 1.5');
+setText('outHhint','一年共需 '+fmt(G)+' 次一對一 ÷ 50 週（每月約 '+fmt(perMonth)+' 次）');
+document.getElementById('advice').innerHTML='照這個目標，<span class="advice-hl">每週排 '+weeklyPlan+' 次一對一</span>最保險：一年做滿 '+fmt(G)+' 次，'+wanPlain(A)+'的目標就接得住。';
+last={A:A,B:B,D:D,C:C,E:E,G:G,H:H1,weeklyPlan:weeklyPlan,perMonth:perMonth};
+}
+inA.addEventListener('input',calc);
+inB.addEventListener('input',calc);
+inD.addEventListener('input',function(){
+var v=parseFloat(inD.value);
+if(v>=5&&v<=100)rangeD.value=v;
+calc();
+});
+rangeD.addEventListener('input',function(){
+inD.value=rangeD.value;
+calc();
+});
+var chipGroups=document.querySelectorAll('[data-target]');
+for(var gi2=0;gi2<chipGroups.length;gi2++){
+(function(group){
+var target=document.getElementById(group.getAttribute('data-target'));
+var chips=group.querySelectorAll('button');
+for(var ci2=0;ci2<chips.length;ci2++){
+(function(chip){
+chip.addEventListener('click',function(){
+target.value=chip.getAttribute('data-value');
+if(target===inD)rangeD.value=target.value;
+calc();
+});
+})(chips[ci2]);
+}
+})(chipGroups[gi2]);
+}
+document.getElementById('btnCopy').addEventListener('click',function(){
+var msg=document.getElementById('copiedMsg');
+if(!last){
+msg.textContent='先把數字填好，再複製結果。';
+return;
+}
+var text='\n'+
+'A 年營業額目標：'+wanPlain(last.A)+'（'+fmt(last.A)+' 元）\n'+
+'B 每筆平均金額：'+fmt(last.B)+' 元\n'+
+'C 必須完成案件數：'+fmt(last.C)+' 件\n'+
+'D 成交率：'+last.D+'%\n'+
+'E 所需引薦單數：'+fmt(last.E)+' 筆\n'+
+'F 每次一對一產生引薦單：1.5 筆（BNI 標準）\n'+
+'G 每年一對一次數：'+fmt(last.G)+' 次\n'+
+'H 每週一對一次數：'+last.H+' 次（建議每週排 '+last.weeklyPlan+' 次）';
+function done(){msg.textContent='已複製，可以貼給夥伴看。';}
+function fail(){msg.textContent='複製失敗，請直接看上面的數字。';}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,fail);
+}else{
+var ta=document.createElement('textarea');
+ta.value=text;
+ta.style.position='fixed';
+ta.style.opacity='0';
+document.body.appendChild(ta);
+ta.select();
+try{document.execCommand('copy');done();}catch(e){fail();}
+document.body.removeChild(ta);
+}
+});
+document.getElementById('btnReset').addEventListener('click',function(){
+inA.value=200;
+inB.value=50000;
+inD.value=25;
+rangeD.value=25;
+document.getElementById('copiedMsg').textContent='';
+calc();
+});
+calc();
+})();
+</script>
+<script>
+(function(){
+var tabA=document.getElementById('tabA');
+var tabB=document.getElementById('tabB');
+var panelA=document.getElementById('panelA');
+var panelB=document.getElementById('panelB');
+function showTab(which){
+var a=(which==='A');
+panelA.hidden=!a;
+panelB.hidden=a;
+tabA.className='tab'+(a?' tab-on':'');
+tabB.className='tab'+(a?'':' tab-on');
+tabA.setAttribute('aria-selected',a?'true':'false');
+tabB.setAttribute('aria-selected',a?'false':'true');
+}
+tabA.addEventListener('click',function(){showTab('A');});
+tabB.addEventListener('click',function(){showTab('B');});
+
+var inCur=document.getElementById('inCur');
+var inRet=document.getElementById('inRet');
+var rangeRet=document.getElementById('rangeRet');
+var inTgt=document.getElementById('inTgt');
+var rangeTgt=document.getElementById('rangeTgt');
+var inDate=document.getElementById('inDate');
+var inConv=document.getElementById('inConv');
+var rangeConv=document.getElementById('rangeConv');
+var inWeeks=document.getElementById('inWeeks');
+function fmt(n){return Math.round(n).toLocaleString('zh-Hant-TW');}
+function setText(id,txt){
+var el=document.getElementById(id);
+if(el)el.textContent=txt;
+}
+function pad2(n){return ('0'+n).slice(-2);}
+function isoDate(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function todayStart(){
+var t=new Date();
+t.setHours(0,0,0,0);
+return t;
+}
+function weeksFromDate(){
+if(!inDate.value)return null;
+var parts=inDate.value.split('-');
+if(parts.length!==3)return null;
+var d=new Date(parseInt(parts[0],10),parseInt(parts[1],10)-1,parseInt(parts[2],10));
+var diff=Math.round((d-todayStart())/86400000);
+if(diff<0)return 0;
+return Math.ceil(diff/7);
+}
+function updateDateHint(){
+var w=weeksFromDate();
+var hint=document.getElementById('dateHint');
+if(w===null){hint.textContent='';return;}
+if(w===0){hint.textContent='這個日期已經過了，請選一個未來的日期。';return;}
+hint.textContent='從今天算到 '+inDate.value.split('-').join('/')+'，約 '+fmt(w)+' 週。';
+}
+var lastB=null;
+function calcB(){
+var cur=parseFloat(inCur.value);
+var ret=parseFloat(inRet.value);
+var tgt=parseFloat(inTgt.value);
+var conv=parseFloat(inConv.value);
+var weeks=parseFloat(inWeeks.value);
+var errRet=!(ret>0&&ret<=100);
+var errConv=!(conv>0&&conv<=100);
+var errWeeks=!(weeks>=1);
+document.getElementById('errRet').className='err'+((errRet&&inRet.value!=='')?' err-show':'');
+document.getElementById('errConv').className='err'+((errConv&&inConv.value!=='')?' err-show':'');
+document.getElementById('errWeeks').className='err'+((errWeeks&&inWeeks.value!=='')?' err-show':'');
+var groups=document.querySelectorAll('[data-btarget]');
+for(var gi=0;gi<groups.length;gi++){
+var target=document.getElementById(groups[gi].getAttribute('data-btarget'));
+var chips=groups[gi].querySelectorAll('button');
+for(var ci=0;ci<chips.length;ci++){
+var on=target&&parseFloat(chips[ci].getAttribute('data-value'))===parseFloat(target.value);
+chips[ci].className='chip'+(on?' chip-on':'');
+}
+}
+var baseOk=(cur>=0)&&(tgt>0)&&!errRet;
+if(!baseOk){
+setText('outGap','—');
+setText('fGap','把目前規模、留員率和目標規模填好，這裡就會出現答案');
+setText('outKept','—');
+setText('fKept','');
+}
+if(baseOk){
+var kept0=Math.round(cur*ret/100);
+var gap0=Math.max(0,tgt-kept0);
+setText('outKept',fmt(kept0));
+setText('fKept','A × B ＝ '+fmt(cur)+' × '+ret+'%');
+setText('outGap',fmt(gap0));
+setText('fGap','目標 '+fmt(tgt)+' 人 － 留員後 '+fmt(kept0)+' 人');
+}
+if(!baseOk||errConv||errWeeks){
+setText('outGuests','—');
+setText('outWeekly','—');
+setText('fGuests','先完成第 1 步，再拉轉換率');
+setText('outWeeklyHint','把數字填好，這裡就會出現答案');
+document.getElementById('adviceB').textContent='先把上面兩步的數字填好，就能看到每週要邀幾位來賓。';
+lastB=null;
+return;
+}
+var kept=Math.round(cur*ret/100);
+var gap=Math.max(0,tgt-kept);
+setText('outKept',fmt(kept));
+setText('fKept','A × B ＝ '+fmt(cur)+' × '+ret+'%');
+setText('outGap',fmt(gap));
+setText('fGap','目標 '+fmt(tgt)+' 人 － 留員後 '+fmt(kept)+' 人');
+if(gap===0){
+setText('outGuests','0');
+setText('fGuests','已經達標，不用再邀來賓');
+setText('outWeekly','0');
+setText('outWeeklyHint','留員後 '+fmt(kept)+' 人，已經達到目標 '+fmt(tgt)+' 人');
+document.getElementById('adviceB').textContent='以目前的留員人數來看，已經達到目標規模，不用再新增會員。';
+lastB={cur:cur,ret:ret,kept:kept,tgt:tgt,gap:0,conv:conv,weeks:weeks,guests:0,weekly:0};
+return;
+}
+var guestsExact=gap/(conv/100);
+var guests=Math.ceil(guestsExact);
+var weekly=Math.ceil(guestsExact/weeks);
+setText('outGuests',fmt(guests));
+setText('fGuests','E ÷ F ＝ '+fmt(gap)+' ÷ '+conv+'%');
+setText('outWeekly',fmt(weekly));
+setText('outWeeklyHint',fmt(gap)+' ÷ '+conv+'% ÷ '+fmt(weeks)+' 週（總共需要 '+fmt(guests)+' 位來賓）');
+document.getElementById('adviceB').innerHTML='照這個目標，<span class="advice-hl">每週邀請 '+fmt(weekly)+' 位來賓</span>最保險：'+fmt(weeks)+' 週累積 '+fmt(guests)+' 位來賓、'+conv+'% 轉換率，就能新增 '+fmt(gap)+' 人、達標 '+fmt(tgt)+' 人。';
+lastB={cur:cur,ret:ret,kept:kept,tgt:tgt,gap:gap,conv:conv,weeks:weeks,guests:guests,weekly:weekly};
+}
+function bindRange(input,range,min,max){
+input.addEventListener('input',function(){
+var v=parseFloat(input.value);
+if(v>=min&&v<=max)range.value=v;
+calcB();
+});
+range.addEventListener('input',function(){
+input.value=range.value;
+calcB();
+});
+}
+inCur.addEventListener('input',calcB);
+inWeeks.addEventListener('input',calcB);
+bindRange(inRet,rangeRet,30,100);
+bindRange(inTgt,rangeTgt,20,120);
+bindRange(inConv,rangeConv,5,100);
+inDate.addEventListener('change',function(){
+var w=weeksFromDate();
+if(w!==null&&w>=1)inWeeks.value=w;
+updateDateHint();
+calcB();
+});
+var chipGroups=document.querySelectorAll('[data-btarget]');
+for(var gi2=0;gi2<chipGroups.length;gi2++){
+(function(group){
+var target=document.getElementById(group.getAttribute('data-btarget'));
+var chips=group.querySelectorAll('button');
+for(var ci2=0;ci2<chips.length;ci2++){
+(function(chip){
+chip.addEventListener('click',function(){
+target.value=chip.getAttribute('data-value');
+if(target===inRet)rangeRet.value=target.value;
+if(target===inTgt)rangeTgt.value=target.value;
+if(target===inConv)rangeConv.value=target.value;
+calcB();
+});
+})(chips[ci2]);
+}
+})(chipGroups[gi2]);
+}
+document.getElementById('btnCopyB').addEventListener('click',function(){
+var msg=document.getElementById('copiedMsgB');
+if(!lastB){
+msg.textContent='先把數字填好，再複製結果。';
+return;
+}
+var text='\n'+
+'真海盛分會目標試算\n'+
+'目前分會規模：'+fmt(lastB.cur)+' 人\n'+
+'留員率：'+lastB.ret+'%（留員後 '+fmt(lastB.kept)+' 人）\n'+
+'目標分會規模：'+fmt(lastB.tgt)+' 人\n'+
+'預計完成日期：'+(inDate.value?inDate.value.split('-').join('/'):'未設定')+'\n'+
+'需新增會員數：'+fmt(lastB.gap)+' 人\n'+
+'來賓轉換率：'+lastB.conv+'%\n'+
+'剩餘週數：'+fmt(lastB.weeks)+' 週\n'+
+'總共需要來賓數：'+fmt(lastB.guests)+' 位\n'+
+'每週需要來賓數：'+fmt(lastB.weekly)+' 位';
+function done(){msg.textContent='已複製，可以貼給夥伴看。';}
+function fail(){msg.textContent='複製失敗，請直接看上面的數字。';}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,fail);
+}else{
+var ta=document.createElement('textarea');
+ta.value=text;
+ta.style.position='fixed';
+ta.style.opacity='0';
+document.body.appendChild(ta);
+ta.select();
+try{document.execCommand('copy');done();}catch(e){fail();}
+document.body.removeChild(ta);
+}
+});
+document.getElementById('btnResetB').addEventListener('click',function(){
+inCur.value=17;
+inRet.value=100;
+rangeRet.value=100;
+inTgt.value=51;
+rangeTgt.value=51;
+inConv.value=25;
+rangeConv.value=25;
+inWeeks.value=10;
+inDate.value=isoDate(new Date(todayStart().getTime()+70*86400000));
+updateDateHint();
+document.getElementById('copiedMsgB').textContent='';
+calcB();
+});
+inDate.value=isoDate(new Date(todayStart().getTime()+70*86400000));
+updateDateHint();
+calcB();
+})();
+</script>
+</body>
+</html>
